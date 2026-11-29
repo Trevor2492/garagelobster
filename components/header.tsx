@@ -10,10 +10,12 @@ export function Header() {
         <div className="flex gap-5 items-center font-semibold">
           <Link href={"/"}>Garage Lobster</Link>
         </div>
-        <Suspense>
-          <ThemeSwitcher />
-          <AuthButton />
-        </Suspense>
+        <div className="flex items-center gap-2">
+          <Suspense>
+            <ThemeSwitcher />
+            <AuthButton />
+          </Suspense>
+        </div>
       </div>
     </nav>
   );
