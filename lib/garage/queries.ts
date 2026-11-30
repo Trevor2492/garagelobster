@@ -191,6 +191,9 @@ function toVehicle(v: Row, commonIssues: CommonIssue[]): Vehicle {
         performedBy: r.performed_by ?? "",
         cost: Number(r.cost ?? 0),
         diy: r.diy,
+        attachment: r.attachment_path
+          ? { name: r.attachment_name, type: r.attachment_type, size: num(r.attachment_size) }
+          : undefined,
       })),
       upcoming: [...(v.upcoming_services as Row[])]
         .sort((a, b) => (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999"))

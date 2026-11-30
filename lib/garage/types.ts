@@ -102,6 +102,8 @@ export interface ServiceRecord {
   performedBy: string;
   cost: number;
   diy: boolean;
+  /** Optional receipt/invoice; opened through the attachments route. */
+  attachment?: { name: string; type: string; size?: number };
 }
 
 export type ServiceCategory = "oil" | "transmission" | "tires" | "brakes" | "other";

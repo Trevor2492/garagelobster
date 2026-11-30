@@ -1,19 +1,26 @@
 "use client";
 
+import { useState } from "react";
 import {
   CalendarClock,
   CircleDot,
   Cog,
   Droplet,
   ExternalLink,
+  Download,
   FileText,
+  Paperclip,
+  Plus,
   ShieldCheck,
   TriangleAlert,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { daysBetween, formatDate, formatMiles, formatMoney, relativeDays } from "@/lib/garage/format";
-import type { ISODate, TireInfo, Vehicle } from "@/lib/garage/types";
-import { Editable, EditableCheck, LinkField } from "../editable";
+import type { ISODate, ServiceRecord, TireInfo, Vehicle } from "@/lib/garage/types";
+import { attachmentUrl } from "@/lib/garage/attachments";
+import { ServiceRecordDialog } from "../service-record-dialog";
+import { Editable, LinkField } from "../editable";
 import { dueTone, Field, FieldList, Panel, Pill, SubHeading, Table, Th } from "../fields";
 
 const DiyBadge = () => (
@@ -24,6 +31,9 @@ const DiyBadge = () => (
 
 export function MaintenanceSection({ vehicle, today }: { vehicle: Vehicle; today: ISODate }) {
   const m = vehicle.maintenance;
+  // `record` is kept while the dialog closes so its contents don't flash to the blank "add" form.
+  const [recordDialog, setRecordDialog] = useState<{ open: boolean; record?: ServiceRecord }>({ open: false });
+  const openRecord = (record?: ServiceRecord) => setRecordDialog({ open: true, record });
 
   return (
     <Tabs defaultValue="oil">
@@ -145,40 +155,89 @@ export function MaintenanceSection({ vehicle, today }: { vehicle: Vehicle; today
         </TabsContent>
 
         <TabsContent value="records">
-          <Table>
-            <thead>
-              <tr>
-                <Th>Date</Th>
-                <Th>Mileage</Th>
-                <Th>Service</Th>
-                <Th>Category</Th>
-                <Th>By</Th>
-                <Th>DIY</Th>
-                <Th right>Cost</Th>
-              </tr>
-            </thead>
-            <tbody>
-              {m.records.map((r) => (
-                <tr key={r.id}>
-                  <td className="whitespace-nowrap">
-                    <Editable field="record.date" value={r.date} rowId={r.id}>{formatDate(r.date, "short")}</Editable>
-                  </td>
-                  <td className="whitespace-nowrap tabular-nums">
-                    <Editable field="record.mileage" value={r.mileage} rowId={r.id}>{formatMiles(r.mileage)}</Editable>
-                  </td>
-                  <td><Editable field="record.service" value={r.service} rowId={r.id} /></td>
-                  <td className="capitalize">
-                    <Editable field="record.category" value={r.category} rowId={r.id} />
-                  </td>
-                  <td><Editable field="record.performed_by" value={r.performedBy} rowId={r.id} /></td>
-                  <td><EditableCheck field="record.diy" checked={r.diy} rowId={r.id} /></td>
-                  <td className="text-right tabular-nums">
-                    <Editable field="record.cost" value={r.cost} rowId={r.id}>{formatMoney(r.cost)}</Editable>
-                  </td>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <p className="text-sm text-muted-foreground">
+              {m.records.length
+                ? `${m.records.length} record${m.records.length === 1 ? "" : "s"}`
+                : "No service records yet. Add your first one to start a history."}
+            </p>
+            <Button size="sm" onClick={() => openRecord()}>
+              <Plus />
+              Add service record
+            </Button>
+          </div>
+          <ServiceRecordDialog
+            vehicle={vehicle}
+            record={recordDialog.record}
+            open={recordDialog.open}
+            onOpenChange={(open) => setRecordDialog((d) => ({ ...d, open }))}
+          />
+          {m.records.length > 0 && (
+            <Table>
+              <thead>
+                <tr>
+                  <Th>Date</Th>
+                  <Th>Mileage</Th>
+                  <Th>Service</Th>
+                  <Th>Category</Th>
+                  <Th>By</Th>
+                  <Th>DIY</Th>
+                  <Th right>Cost</Th>
+                  <Th>File</Th>
                 </tr>
-              ))}
-            </tbody>
-          </Table>
+              </thead>
+              <tbody>
+                {m.records.map((r) => (
+                  <tr
+                    key={r.id}
+                    tabIndex={0}
+                    aria-label={`Edit ${r.service} on ${formatDate(r.date, "short")}`}
+                    onClick={() => openRecord(r)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        openRecord(r);
+                      }
+                    }}
+                    className="cursor-pointer transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  >
+                    <td className="whitespace-nowrap">{formatDate(r.date, "short")}</td>
+                    <td className="whitespace-nowrap tabular-nums">{formatMiles(r.mileage)}</td>
+                    <td className="font-medium">{r.service}</td>
+                    <td className="capitalize">{r.category}</td>
+                    <td>{r.performedBy || <span className="text-muted-foreground">—</span>}</td>
+                    <td>{r.diy && <DiyBadge />}</td>
+                    <td className="text-right tabular-nums">{formatMoney(r.cost)}</td>
+                    <td className="w-px whitespace-nowrap">
+                      {r.attachment && (
+                        // Links act on their own instead of opening the row's edit dialog.
+                        <span className="-my-1 flex items-center" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                          <a
+                            href={attachmentUrl(r.id)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`View ${r.attachment.name}`}
+                            title={`View ${r.attachment.name}`}
+                            className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                          >
+                            <Paperclip className="h-4 w-4" />
+                          </a>
+                          <a
+                            href={attachmentUrl(r.id, true)}
+                            aria-label={`Download ${r.attachment.name}`}
+                            title="Download"
+                            className="rounded p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                          >
+                            <Download className="h-4 w-4" />
+                          </a>
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          )}
         </TabsContent>
 
         <TabsContent value="upcoming">
