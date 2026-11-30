@@ -33,7 +33,7 @@ Garage Lobster is a home database for DIY car enthusiasts. Instead of keeping oi
    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
    ```
 
-3. In the Supabase SQL editor, run [`supabase/migrations/20261113000000_garage_schema.sql`](supabase/migrations/20261113000000_garage_schema.sql) to create the tables.
+3. In the Supabase SQL editor, run [`supabase/migrations/20261113000000_garage_schema.sql`](supabase/migrations/20261113000000_garage_schema.sql) to create the tables, then run the other files in `supabase/migrations/` in filename order (for example, [`20261130000000_service_record_attachments.sql`](supabase/migrations/20261130000000_service_record_attachments.sql) adds the private Storage bucket for service record attachments).
 4. Install and start the dev server:
 
    ```bash

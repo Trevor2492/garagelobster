@@ -141,7 +141,7 @@ export const FIELDS = {
   // Service records
   "record.date": { label: "Date", kind: { type: "date", required: true }, store: row("service_records", "date") },
   "record.mileage": { label: "Mileage", kind: { ...MILES, required: true }, store: row("service_records", "mileage") },
-  "record.service": { label: "Service", kind: text(100, true), store: row("service_records", "service") },
+  "record.service": { label: "Service", kind: text(250, true), store: row("service_records", "service") },
   "record.category": {
     label: "Category",
     kind: {
@@ -242,6 +242,19 @@ export const DETAIL_FIELDS = [
 ] as const satisfies readonly FieldId[];
 
 export type DetailField = (typeof DETAIL_FIELDS)[number];
+
+/** Fields entered together in the Add Service Record modal. */
+export const RECORD_FIELDS = [
+  "record.service",
+  "record.date",
+  "record.mileage",
+  "record.category",
+  "record.performed_by",
+  "record.cost",
+  "record.diy",
+] as const satisfies readonly FieldId[];
+
+export type RecordField = (typeof RECORD_FIELDS)[number];
 
 export function getField(id: string): FieldDef | undefined {
   return Object.hasOwn(FIELDS, id) ? (FIELDS as Record<string, FieldDef>)[id] : undefined;
