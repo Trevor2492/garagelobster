@@ -47,6 +47,15 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Signed-in visitors skip the marketing page; carry refreshed cookies onto the redirect.
+  if (user && pathname === "/") {
+    const url = request.nextUrl.clone();
+    url.pathname = "/dashboard";
+    const redirect = NextResponse.redirect(url);
+    supabaseResponse.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  }
+
   // Return supabaseResponse as-is so the refreshed auth cookies reach the
   // browser. If you need a different response, copy its cookies over first.
   return supabaseResponse;
