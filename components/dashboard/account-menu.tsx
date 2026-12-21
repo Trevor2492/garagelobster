@@ -123,3 +123,20 @@ export function AccountMenu({ email, vehicles = [] }: { email?: string; vehicles
     </div>
   );
 }
+
+/** Static stand-in for the prerendered shell; reads no URL state. */
+export function AccountMenuSkeleton() {
+  return (
+    <div
+      aria-hidden
+      className="flex h-10 shrink-0 items-stretch divide-x overflow-hidden rounded-full border bg-background"
+    >
+      <span className={`${pillButton} hidden lg:flex`}>
+        <CircleUserRound className="h-5 w-5" />
+      </span>
+      <span className={pillButton}>
+        <EllipsisVertical className="h-5 w-5" />
+      </span>
+    </div>
+  );
+}

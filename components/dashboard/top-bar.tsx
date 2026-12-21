@@ -2,7 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { getGarage } from "@/lib/garage/queries";
 import type { GarageVehicle } from "@/lib/garage/types";
-import { AccountMenu } from "./account-menu";
+import { AccountMenu, AccountMenuSkeleton } from "./account-menu";
 import { MobileNav } from "./mobile-nav";
 import { VehicleSwitcher, VehicleSwitcherSkeleton } from "./vehicle-switcher";
 
@@ -23,7 +23,7 @@ export function TopBarFrame({ email, vehicles }: { email?: string; vehicles?: Ga
 
         {vehicles ? <VehicleSwitcher vehicles={vehicles} /> : <VehicleSwitcherSkeleton />}
 
-        <AccountMenu email={email} vehicles={vehicles} />
+        {vehicles ? <AccountMenu email={email} vehicles={vehicles} /> : <AccountMenuSkeleton />}
       </div>
     </header>
   );
