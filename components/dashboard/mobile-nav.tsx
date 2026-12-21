@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { Menu, Shrimp, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import type { GarageVehicle } from "@/lib/garage/types";
 import { cn } from "@/lib/utils";
 import { SECTIONS, type SectionId } from "./nav";
@@ -54,7 +54,7 @@ export function MobileNav({ vehicles }: { vehicles: GarageVehicle[] }) {
         >
           <div className="flex h-16 items-center justify-between border-b px-4">
             <DialogPrimitive.Title className="flex items-center gap-2 font-semibold tracking-tight">
-              <Shrimp className="h-6 w-6 text-red-600" strokeWidth={1.75} aria-hidden />
+              <span className="text-2xl leading-none" aria-hidden>🦞</span>
               Garage Lobster
             </DialogPrimitive.Title>
             <DialogPrimitive.Close

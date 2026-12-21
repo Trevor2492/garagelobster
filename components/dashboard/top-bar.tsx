@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Shrimp } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getGarage } from "@/lib/garage/queries";
 import type { GarageVehicle } from "@/lib/garage/types";
@@ -18,7 +17,7 @@ export function TopBarFrame({ email, vehicles }: { email?: string; vehicles?: Ga
           aria-label="Garage Lobster home"
           className="flex shrink-0 items-center gap-2 font-semibold tracking-tight"
         >
-          <Shrimp className="h-6 w-6 text-red-600" strokeWidth={1.75} aria-hidden />
+          <span className="text-2xl leading-none" aria-hidden>🦞</span>
           <span className="hidden sm:inline">Garage Lobster</span>
         </Link>
 
