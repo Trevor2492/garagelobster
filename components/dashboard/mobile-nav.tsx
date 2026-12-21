@@ -3,12 +3,15 @@
 import { useRef, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Menu, Shrimp, X } from "lucide-react";
+import type { GarageVehicle } from "@/lib/garage/types";
 import { cn } from "@/lib/utils";
 import { SECTIONS, type SectionId } from "./nav";
+import { useGarageView } from "./pending-delete";
 import { useSection } from "./use-section";
 
 /** Hamburger + slide-in drawer with the section nav. Shown below the lg breakpoint. */
-export function MobileNav() {
+export function MobileNav({ vehicles }: { vehicles: GarageVehicle[] }) {
+  const { current } = useGarageView(vehicles);
   const [open, setOpen] = useState(false);
   const [active, select] = useSection();
   const picked = useRef(false);
@@ -30,6 +33,9 @@ export function MobileNav() {
     heading?.focus({ preventScroll: true });
     heading?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+
+  // Nothing to navigate while the shown vehicle is being deleted.
+  if (!current) return null;
 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>

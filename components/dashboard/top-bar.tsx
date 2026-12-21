@@ -12,7 +12,7 @@ export function TopBarFrame({ email, vehicles }: { email?: string; vehicles?: Ga
     <header className="border-b bg-card/80 backdrop-blur">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-2 px-4 sm:gap-4 sm:px-6">
         {/* Section menu only makes sense once there's a vehicle to show. */}
-        {vehicles && vehicles.length > 0 && <MobileNav />}
+        {vehicles && vehicles.length > 0 && <MobileNav vehicles={vehicles} />}
         <Link
           href="/dashboard"
           aria-label="Garage Lobster home"
@@ -24,7 +24,7 @@ export function TopBarFrame({ email, vehicles }: { email?: string; vehicles?: Ga
 
         {vehicles ? <VehicleSwitcher vehicles={vehicles} /> : <VehicleSwitcherSkeleton />}
 
-        <AccountMenu email={email} />
+        <AccountMenu email={email} vehicles={vehicles} />
       </div>
     </header>
   );

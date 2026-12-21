@@ -1,9 +1,9 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
-import { CircleUserRound, EllipsisVertical, LogOut, Settings } from "lucide-react";
+import { CircleUserRound, EllipsisVertical, LogOut, Settings, Trash2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
   DropdownMenu,
@@ -15,6 +15,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import type { GarageVehicle } from "@/lib/garage/types";
+import { DeleteVehicleDialog } from "./delete-vehicle-dialog";
+import { useGarageView } from "./pending-delete";
 
 const pillButton =
   "flex h-full items-center justify-center px-3 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
@@ -38,12 +41,16 @@ function useIsDesktop() {
  * Account | menu pill from the mockup's top-right corner. Below `lg` it
  * collapses into the single ⋮ menu, which then holds the account items too.
  */
-export function AccountMenu({ email }: { email?: string }) {
+export function AccountMenu({ email, vehicles = [] }: { email?: string; vehicles?: GarageVehicle[] }) {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const isDesktop = useIsDesktop();
+  const { current, deleteVehicle, flush } = useGarageView(vehicles);
+  const [confirming, setConfirming] = useState(false);
 
   const logout = async () => {
+    // Finish any undoable delete while the session is still valid.
+    await flush();
     await createClient().auth.signOut();
     router.push("/auth/login");
   };
@@ -74,7 +81,8 @@ export function AccountMenu({ email }: { email?: string }) {
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <DropdownMenu>
+      {/* Non-modal menu so focus hands off cleanly to the delete dialog. */}
+      <DropdownMenu modal={false}>
         <DropdownMenuTrigger className={pillButton} aria-label="Menu">
           <EllipsisVertical className="h-5 w-5" />
         </DropdownMenuTrigger>
@@ -91,8 +99,27 @@ export function AccountMenu({ email }: { email?: string }) {
             <DropdownMenuRadioItem value="dark">Dark</DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="system">System</DropdownMenuRadioItem>
           </DropdownMenuRadioGroup>
+          {current && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onSelect={() => setConfirming(true)}
+                className="text-red-600 focus:bg-red-600/10 focus:text-red-600 dark:text-red-400 dark:focus:text-red-400"
+              >
+                <Trash2 className="mr-2 h-4 w-4" /> Delete vehicle
+              </DropdownMenuItem>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
+      {current && (
+        <DeleteVehicleDialog
+          vehicle={current}
+          open={confirming}
+          onOpenChange={setConfirming}
+          onConfirm={() => deleteVehicle(current)}
+        />
+      )}
     </div>
   );
 }

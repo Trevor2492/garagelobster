@@ -66,3 +66,9 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Drains the delete snackbar's countdown ring (circle uses pathLength=100). */
+@keyframes snackbar-countdown {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 100; }
+}
