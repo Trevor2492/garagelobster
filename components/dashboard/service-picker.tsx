@@ -99,8 +99,9 @@ export function ServicePicker({
 
   let index = -1;
 
+  // min-w-0 + grid-cols-1 let long chips truncate instead of widening the parent form column.
   return (
-    <div className="grid content-start gap-1.5">
+    <div className="grid min-w-0 grid-cols-1 content-start gap-1.5">
       <Label htmlFor={id}>{label}</Label>
       <input type="hidden" name={name} value={joinServices(value)} />
 
@@ -157,6 +158,8 @@ export function ServicePicker({
         <PopoverContent
           className="w-[var(--radix-popover-trigger-width)] p-0"
           collisionPadding={8}
+          // Leave focus on the trigger so the search box doesn't grab focus (and pop the mobile keyboard).
+          onOpenAutoFocus={(e) => e.preventDefault()}
           // The dialog's scroll lock swallows wheel/touch events outside it; this list is portaled out.
           onWheel={(e) => e.stopPropagation()}
           onTouchMove={(e) => e.stopPropagation()}
@@ -164,7 +167,6 @@ export function ServicePicker({
           <div className="flex items-center gap-2 border-b px-3">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
             <input
-              autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={onKeyDown}

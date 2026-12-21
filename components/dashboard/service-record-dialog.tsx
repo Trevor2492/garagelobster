@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { createClient } from "@/lib/supabase/client";
 import { ATTACHMENT_BUCKET } from "@/lib/garage/attachments";
 import {
@@ -25,6 +26,8 @@ import { FieldError, TextField } from "./vehicle-form";
 type Errors = Partial<Record<RecordField, string>>;
 
 const CATEGORIES = FIELDS["record.category"].kind.options;
+// Stacked on mobile: half the modal, but never under 180px (or wider than the modal).
+const HALF_WIDTH = "max-w-[max(50%,180px)] sm:max-w-none";
 
 /** Today's date in the user's time zone, as YYYY-MM-DD. */
 function localToday() {
@@ -95,6 +98,7 @@ function ServiceRecordForm({
   const busy = pending || deleting;
   const [diy, setDiy] = useState(record?.diy ?? false);
   const diyId = useId();
+  const categoryId = useId();
   const [attachment, setAttachment] = useState<AttachmentValue>(record?.attachment ? { kind: "saved" } : { kind: "none" });
   const [attachmentError, setAttachmentError] = useState<string>();
   const [uploading, setUploading] = useState(false);
@@ -181,7 +185,7 @@ function ServiceRecordForm({
             : `Log work done on your ${vehicle.year} ${vehicle.make} ${vehicle.model}.`}
         </DialogDescription>
 
-        <div className="mt-6 grid gap-4">
+        <div className="mt-6 grid grid-cols-1 gap-4">
           <ServicePicker
             name="record.service"
             label="Services"
@@ -193,9 +197,10 @@ function ServiceRecordForm({
             error={errors["record.service"]}
           />
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
             <TextField
               name="record.date"
+              className={HALF_WIDTH}
               label="Date"
               type="date"
               error={errors["record.date"]}
@@ -203,6 +208,7 @@ function ServiceRecordForm({
             />
             <TextField
               name="record.mileage"
+              className={HALF_WIDTH}
               label="Mileage"
               error={errors["record.mileage"]}
               inputMode="numeric"
@@ -215,36 +221,35 @@ function ServiceRecordForm({
             />
           </div>
 
-          <fieldset>
-            <legend className="mb-2 text-sm font-medium">Category</legend>
-            <div className="grid grid-cols-3 gap-1 rounded-xl border bg-muted/50 p-1 sm:grid-cols-5">
-              {CATEGORIES.map((c) => (
-                <label
-                  key={c.value}
-                  className={cn(
-                    "cursor-pointer rounded-lg px-1 py-1.5 text-center text-sm font-medium text-muted-foreground transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
-                    category === c.value ? "bg-card text-foreground shadow-sm" : "hover:text-foreground",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="record.category"
-                    value={c.value}
-                    checked={category === c.value}
-                    onChange={() => {
-                      setCategory(c.value);
-                      setCategoryTouched(true);
-                    }}
-                    className="sr-only"
-                  />
-                  {c.label}
-                </label>
-              ))}
-            </div>
+          <div className="grid min-w-0 grid-cols-1 content-start gap-1.5">
+            <Label htmlFor={categoryId}>Category</Label>
+            <input type="hidden" name="record.category" value={category} />
+            <Select
+              value={category}
+              onValueChange={(v) => {
+                setCategory(v);
+                setCategoryTouched(true);
+              }}
+            >
+              <SelectTrigger
+                id={categoryId}
+                aria-invalid={errors["record.category"] ? true : undefined}
+                className={cn(errors["record.category"] && "border-red-500 focus-visible:ring-red-500")}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CATEGORIES.map((c) => (
+                  <SelectItem key={c.value} value={c.value}>
+                    {c.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <FieldError error={errors["record.category"]} />
-          </fieldset>
+          </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
             <TextField
               name="record.performed_by"
               label="Performed by"
@@ -256,6 +261,7 @@ function ServiceRecordForm({
             />
             <TextField
               name="record.cost"
+              className={HALF_WIDTH}
               label="Cost"
               error={errors["record.cost"]}
               inputMode="decimal"

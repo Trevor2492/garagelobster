@@ -39,7 +39,7 @@ export function TextField({
 } & React.ComponentProps<"input">) {
   const id = useId();
   return (
-    <div className="grid content-start gap-1.5">
+    <div className="grid min-w-0 grid-cols-1 content-start gap-1.5">
       <Label htmlFor={id}>
         {label}
         {optional && <span className="ml-1 font-normal text-muted-foreground">(optional)</span>}
