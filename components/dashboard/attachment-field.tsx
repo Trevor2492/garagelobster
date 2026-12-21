@@ -48,7 +48,7 @@ export function AttachmentField({
         : undefined;
 
   return (
-    <div className="grid content-start gap-1.5">
+    <div className="grid min-w-0 grid-cols-1 content-start gap-1.5">
       <Label htmlFor={id}>
         Attachment<span className="ml-1 font-normal text-muted-foreground">(optional)</span>
       </Label>

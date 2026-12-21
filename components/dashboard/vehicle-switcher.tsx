@@ -14,6 +14,7 @@ import {
 import type { GarageVehicle } from "@/lib/garage/types";
 import { cn } from "@/lib/utils";
 import { AddVehicleDialog } from "./add-vehicle-dialog";
+import { useGarageView } from "./pending-delete";
 
 const vehicleName = (v: GarageVehicle) => `${v.year} ${v.make} ${v.model}`;
 
@@ -35,15 +36,13 @@ function Swatch({ v, className }: { v: GarageVehicle; className?: string }) {
   );
 }
 
-export function VehicleSwitcher({ vehicles }: { vehicles: GarageVehicle[] }) {
+export function VehicleSwitcher({ vehicles: garage }: { vehicles: GarageVehicle[] }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [pending, startTransition] = useTransition();
   const [adding, setAdding] = useState(false);
 
-  // Mirrors the server: unknown or missing ?vehicle= falls back to the first.
-  const requested = searchParams.get("vehicle");
-  const current = vehicles.find((v) => v.id === requested) ?? vehicles[0];
+  const { visible: vehicles, current } = useGarageView(garage);
 
   const select = (id: string) => {
     if (id === current?.id) return;

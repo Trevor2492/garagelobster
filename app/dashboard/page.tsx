@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { EmptyGarage, GarageError } from "@/components/dashboard/empty-garage";
+import { HiddenVehicleGate } from "@/components/dashboard/pending-delete";
 import { getCurrentVehicle } from "@/lib/garage/queries";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -17,7 +18,11 @@ async function Dashboard({ searchParams }: { searchParams: SearchParams }) {
   }
   const today = new Date().toISOString().slice(0, 10);
   // Keyed so per-vehicle UI state (open tab, 3D scene) resets on switch.
-  return <DashboardShell key={result.vehicle.id} vehicle={result.vehicle} today={today} />;
+  return (
+    <HiddenVehicleGate vehicleId={result.vehicle.id} empty={<EmptyGarage />} loading={<DashboardSkeleton />}>
+      <DashboardShell key={result.vehicle.id} vehicle={result.vehicle} today={today} />
+    </HiddenVehicleGate>
+  );
 }
 
 function DashboardSkeleton() {
